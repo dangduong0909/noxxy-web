@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noxxy Bot — Discord All-in-One Assistant</title>
+  <style>
+    :root {
+      --bg: #0b0d14;
+      --surface: #131724;
+      --surface-2: #1a2032;
+      --border: rgba(255, 255, 255, 0.08);
+      --primary: #9b59b6;
+      --primary-hover: #8e44ad;
+      --accent: #38bdf8;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --success: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top right, rgba(155, 89, 182, 0.18), transparent 45%),
+                  radial-gradient(circle at bottom left, rgba(56, 189, 248, 0.12), transparent 45%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 13, 20, 0.85);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 1.2rem;
+    }
+
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .lang-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .lang-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .hero {
+      padding: 72px 0 48px;
+      text-align: center;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 10px var(--success);
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      line-height: 1.15;
+      margin-bottom: 16px;
+      background: linear-gradient(90deg, #fff, #d8b4fe, #7dd3fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      max-width: 640px;
+      margin: 0 auto 30px;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 24px;
+      border-radius: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: 0.2s ease;
+      cursor: pointer;
+      border: none;
+      font-size: 0.98rem;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-2);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin: 36px 0 56px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .stat-card h3 {
+      font-size: 1.6rem;
+      color: #fff;
+    }
+
+    .stat-card span {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    section {
+      padding: 28px 0 48px;
+    }
+
+    .section-title {
+      font-size: 1.6rem;
+      margin-bottom: 8px;
+    }
+
+    .section-sub {
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      transition: 0.2s ease;
+    }
+
+    .card:hover {
+      border-color: rgba(155, 89, 182, 0.5);
+      transform: translateY(-2px);
+    }
+
+    .card h3 {
+      margin-bottom: 8px;
+      font-size: 1.1rem;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .cmd-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 10px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    .cmd-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .cmd-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .cmd-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: var(--surface-2);
+      color: #d8b4fe;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    .cmd-tag {
+      font-size: 0.78rem;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 40px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <div class="brand-badge">N</div>
+        <span>Noxxy Bot</span>
+      </div>
+      <div class="nav-actions">
+        <button class="lang-btn" id="langToggle" onclick="toggleLang()">🇬🇧 English</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="status-pill">
+        <span class="dot"></span>
+        <span id="statusText">Hệ thống đang hoạt động • Noxxy#7323</span>
+      </div>
+      <h1 id="heroTitle">Quản Lý Server Discord Chuyên Nghiệp Với Noxxy</h1>
+      <p id="heroDesc">
+        Bot đa năng tích hợp Ticket hỗ trợ khách hàng, Moderation, Giveaway, AutoMod Logs và các tiện ích tự động hóa nhanh chóng.
+      </p>
+      <div class="cta-group">
+        <a
+          class="btn btn-primary"
+          id="inviteBtn"
+          href="https://discord.com/oauth2/authorize?client_id=1558617518875082812&permissions=8&scope=bot%20applications.commands"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          + Mời Noxxy Vào Server
+        </a>
+        <a class="btn btn-secondary" id="cmdJumpBtn" href="#commands">Xem Danh Sách Lệnh</a>
+      </div>
+
+      <div class="stats">
+        <div class="stat-card">
+          <h3>89+</h3>
+          <span id="statCmds">Lệnh Slash (/)</span>
+        </div>
+        <div class="stat-card">
+          <h3>8</h3>
+          <span id="statCats">Nhóm Tính Năng</span>
+        </div>
+        <div class="stat-card">
+          <h3>24/7</h3>
+          <span id="statUptime">Hoạt Động Ổn Định</span>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title" id="featTitle">Tính Năng Nổi Bật</h2>
+      <p class="section-sub" id="featSub">Mọi công cụ cần thiết để vận hành cộng đồng Discord của bạn.</p>
+      <div class="grid">
+        <div class="card">
+          <h3>🎫 Ticket System</h3>
+          <p id="f1">Bảng tạo ticket nhiều danh mục, claim/lock/reopen, xuất transcript và đánh giá sao.</p>
+        </div>
+        <div class="card">
+          <h3>🔨 Moderation</h3>
+          <p id="f2">Ban, Kick, Timeout, Purge lọc tin nhắn thông minh, Lock/Unlock và Nuke kênh nhanh gọn.</p>
+        </div>
+        <div class="card">
+          <h3>🎉 Giveaways</h3>
+          <p id="f3">Tạo sự kiện tặng quà tự động đếm ngược, kết thúc sớm và reroll người thắng mới.</p>
+        </div>
+        <div class="card">
+          <h3>📝 AutoMod & Logs</h3>
+          <p id="f4">Ghi log chi tiết tin nhắn, voice, role, kênh, thành viên vào/ra và trigger tự động.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="commands">
+      <h2 class="section-title" id="cmdTitle">Tra Cứu Lệnh Nhanh</h2>
+      <p class="section-sub" id="cmdSub">Gõ tên lệnh hoặc chức năng để tìm nhanh.</p>
+
+      <div class="cmd-toolbar">
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="Tìm lệnh... (VD: ticket, ban, giveaway, help)"
+          oninput="renderCommands()"
+        />
+      </div>
+
+      <div class="cmd-list" id="cmdList"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      © 2026 Noxxy Bot • Built for Discord Communities
+    </div>
+  </footer>
+
+  <script>
+    let currentLang = "vi";
+
+    const commandsData = [
+      { cmd: "/help", cat: "User", vi: "Mở menu hướng dẫn sử dụng toàn bộ hệ thống bot (VI / EN)", en: "Open interactive bilingual command help menu" },
+      { cmd: "/ping", cat: "User", vi: "Kiểm tra độ trễ và trạng thái hoạt động của bot", en: "Check bot latency and status" },
+      { cmd: "/serverinfo", cat: "User", vi: "Xem thông tin chi tiết về server hiện tại", en: "View detailed server information" },
+      { cmd: "/say", cat: "Utility", vi: "Gửi tin nhắn hoặc embed thông qua bot vào kênh chỉ định", en: "Send a plain message or embed via the bot" },
+      { cmd: "/ticket_panel send", cat: "Ticket", vi: "Gửi bảng điều khiển tạo ticket vào kênh", en: "Send ticket creation panel to a channel" },
+      { cmd: "/ticket_staff claim", cat: "Ticket", vi: "Nhận xử lý ticket của khách hàng", en: "Claim a customer support ticket" },
+      { cmd: "/ticket_utils transcript", cat: "Ticket", vi: "Xuất lịch sử chat của ticket", en: "Export ticket chat transcript" },
+      { cmd: "/ban", cat: "Moderation", vi: "Cấm vĩnh viễn thành viên khỏi server", en: "Permanently ban a user from the server" },
+      { cmd: "/timeout", cat: "Moderation", vi: "Cách ly thành viên theo thời gian (30s, 10m, 2h, 1d)", en: "Timeout a member for a set duration" },
+      { cmd: "/purge", cat: "Moderation", vi: "Xóa tin nhắn hàng loạt theo bộ lọc", en: "Bulk delete messages with filters" },
+      { cmd: "/giveaway create", cat: "Giveaway", vi: "Tạo sự kiện giveaway tự động", en: "Create a timed giveaway event" },
+      { cmd: "/automod setlog", cat: "AutoMod", vi: "Cài đặt kênh nhận log hệ thống tự động", en: "Set default server audit log channel" },
+      { cmd: "/status", cat: "Owner", vi: "Đặt hoặc xóa dòng trạng thái của bot", en: "Set or clear custom bot status text" }
+    ];
+
+    const i18n = {
+      vi: {
+        langBtn: "🇬🇧 English",
+        statusText: "Hệ thống đang hoạt động • Noxxy#7323",
+        heroTitle: "Quản Lý Server Discord Chuyên Nghiệp Với Noxxy",
+        heroDesc: "Bot đa năng tích hợp Ticket hỗ trợ khách hàng, Moderation, Giveaway, AutoMod Logs và các tiện ích tự động hóa nhanh chóng.",
+        inviteBtn: "+ Mời Noxxy Vào Server",
+        cmdJumpBtn: "Xem Danh Sách Lệnh",
+        statCmds: "Lệnh Slash (/)",
+        statCats: "Nhóm Tính Năng",
+        statUptime: "Hoạt Động Ổn Định",
+        featTitle: "Tính Năng Nổi Bật",
+        featSub: "Mọi công cụ cần thiết để vận hành cộng đồng Discord của bạn.",
+        f1: "Bảng tạo ticket nhiều danh mục, claim/lock/reopen, xuất transcript và đánh giá sao.",
+        f2: "Ban, Kick, Timeout, Purge lọc tin nhắn thông minh, Lock/Unlock và Nuke kênh nhanh gọn.",
+        f3: "Tạo sự kiện tặng quà tự động đếm ngược, kết thúc sớm và reroll người thắng mới.",
+        f4: "Ghi log chi tiết tin nhắn, voice, role, kênh, thành viên vào/ra và trigger tự động.",
+        cmdTitle: "Tra Cứu Lệnh Nhanh",
+        cmdSub: "Gõ tên lệnh hoặc chức năng để tìm nhanh.",
+        searchPlaceholder: "Tìm lệnh... (VD: ticket, ban, giveaway, help)"
+      },
+      en: {
+        langBtn: "🇻🇳 Tiếng Việt",
+        statusText: "System Online • Noxxy#7323",
+        heroTitle: "Manage Your Discord Server Professionally With Noxxy",
+        heroDesc: "All-in-one Discord bot featuring Customer Support Tickets, Moderation, Giveaways, AutoMod Logs, and fast automation tools.",
+        inviteBtn: "+ Invite Noxxy To Server",
+        cmdJumpBtn: "Browse Commands",
+        statCmds: "Slash Commands (/)",
+        statCats: "Feature Categories",
+        statUptime: "Reliable Uptime",
+        featTitle: "Core Features",
+        featSub: "Everything you need to run and moderate your Discord community.",
+        f1: "Multi-category ticket panels, claim/lock/reopen controls, transcripts, and star ratings.",
+        f2: "Ban, Kick, Timeout, smart filtered Purge, Lock/Unlock, and instant channel Nuke.",
+        f3: "Timed giveaway creation, early ending, participant lists, and instant winner rerolls.",
+        f4: "Detailed audit logs for messages, voice, roles, channels, joins/leaves, and auto triggers.",
+        cmdTitle: "Quick Command Lookup",
+        cmdSub: "Type a command name or keyword to filter.",
+        searchPlaceholder: "Search commands... (e.g. ticket, ban, giveaway, help)"
+      }
+    };
+
+    function renderCommands() {
+      const q = document.getElementById("searchInput").value.toLowerCase().trim();
+      const list = document.getElementById("cmdList");
+      const filtered = commandsData.filter(item =>
+        item.cmd.toLowerCase().includes(q) ||
+        item.cat.toLowerCase().includes(q) ||
+        item.vi.toLowerCase().includes(q) ||
+        item.en.toLowerCase().includes(q)
+      );
+
+      list.innerHTML = filtered.map(item => `
+        <div class="cmd-item">
+          <div>
+            <span class="cmd-code">${item.cmd}</span>
+            <span style="margin-left: 10px; color: var(--text);">${item[currentLang]}</span>
+          </div>
+          <span class="cmd-tag">${item.cat}</span>
+        </div>
+      `).join("");
+    }
+
+    function toggleLang() {
+      currentLang = currentLang === "vi" ? "en" : "vi";
+      const t = i18n[currentLang];
+      document.getElementById("langToggle").textContent = t.langBtn;
+      document.getElementById("statusText").textContent = t.statusText;
+      document.getElementById("heroTitle").textContent = t.heroTitle;
+      document.getElementById("heroDesc").textContent = t.heroDesc;
+      document.getElementById("inviteBtn").textContent = t.inviteBtn;
+      document.getElementById("cmdJumpBtn").textContent = t.cmdJumpBtn;
+      document.getElementById("statCmds").textContent = t.statCmds;
+      document.getElementById("statCats").textContent = t.statCats;
+      document.getElementById("statUptime").textContent = t.statUptime;
+      document.getElementById("featTitle").textContent = t.featTitle;
+      document.getElementById("featSub").textContent = t.featSub;
+      document.getElementById("f1").textContent = t.f1;
+      document.getElementById("f2").textContent = t.f2;
+      document.getElementById("f3").textContent = t.f3;
+      document.getElementById("f4").textContent = t.f4;
+      document.getElementById("cmdTitle").textContent = t.cmdTitle;
+      document.getElementById("cmdSub").textContent = t.cmdSub;
+      document.getElementById("searchInput").placeholder = t.searchPlaceholder;
+      renderCommands();
+    }
+
+    renderCommands();
+  </script>
+</body>
+</html>
